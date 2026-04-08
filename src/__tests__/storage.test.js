@@ -35,6 +35,7 @@ describe('readTasks', () => {
   it('returns [] and clears key when data is wrong shape (not array)', () => {
     localStorage.setItem('tasks', JSON.stringify({ oops: true }))
     expect(readTasks()).toEqual([])
+    expect(localStorage.getItem('tasks')).toBeNull()
   })
 
   it('filters out tasks with missing required fields', () => {
@@ -54,7 +55,7 @@ describe('writeTasks', () => {
     const onError = vi.fn()
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded') })
     writeTasks([VALID_TASK], onError)
-    expect(onError).toHaveBeenCalledOnce()
+    expect(onError).toHaveBeenCalledWith(expect.any(Error))
   })
 })
 
@@ -77,6 +78,12 @@ describe('readWeatherRules', () => {
     const bad = { ...VALID_RULE, direction: 'sideways' }
     localStorage.setItem('weatherRules', JSON.stringify([VALID_RULE, bad]))
     expect(readWeatherRules()).toEqual([VALID_RULE])
+  })
+
+  it('returns [] and clears key when data is wrong shape (not array)', () => {
+    localStorage.setItem('weatherRules', JSON.stringify({ oops: true }))
+    expect(readWeatherRules()).toEqual([])
+    expect(localStorage.getItem('weatherRules')).toBeNull()
   })
 })
 

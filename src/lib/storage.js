@@ -28,6 +28,7 @@ function isValidTask(t) {
     t && typeof t.id === 'string' &&
     typeof t.text === 'string' &&
     typeof t.completed === 'boolean' &&
+    (t.dueDate === null || typeof t.dueDate === 'string') &&
     typeof t.createdAt === 'string'
   )
 }
@@ -37,7 +38,8 @@ function isValidRule(r) {
     r && typeof r.id === 'string' &&
     (r.direction === 'above' || r.direction === 'below') &&
     typeof r.temp === 'number' &&
-    typeof r.message === 'string'
+    typeof r.message === 'string' &&
+    (r.lastTriggeredAt === null || typeof r.lastTriggeredAt === 'string')
   )
 }
 
@@ -67,7 +69,10 @@ export function writeTasks(tasks, onWriteError) {
 
 export function readWeatherRules() {
   const data = safeRead('weatherRules', [])
-  if (!Array.isArray(data)) return []
+  if (!Array.isArray(data)) {
+    localStorage.removeItem('weatherRules')
+    return []
+  }
   return data.filter(isValidRule)
 }
 
