@@ -1,0 +1,96 @@
+const SETTINGS_DEFAULTS = {
+  notificationsEnabled: false,
+  locationMode: 'gps',
+  manualCity: '',
+}
+
+function safeRead(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key)
+    if (raw === null) return fallback
+    return JSON.parse(raw)
+  } catch {
+    localStorage.removeItem(key)
+    return fallback
+  }
+}
+
+function safeWrite(key, value, onWriteError) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch (err) {
+    if (onWriteError) onWriteError(err)
+  }
+}
+
+function isValidTask(t) {
+  return (
+    t && typeof t.id === 'string' &&
+    typeof t.text === 'string' &&
+    typeof t.completed === 'boolean' &&
+    typeof t.createdAt === 'string'
+  )
+}
+
+function isValidRule(r) {
+  return (
+    r && typeof r.id === 'string' &&
+    (r.direction === 'above' || r.direction === 'below') &&
+    typeof r.temp === 'number' &&
+    typeof r.message === 'string'
+  )
+}
+
+function isValidCache(c) {
+  return (
+    c && typeof c.temp === 'number' &&
+    typeof c.condition === 'string' &&
+    typeof c.icon === 'string' &&
+    typeof c.fetchedAt === 'string' &&
+    typeof c.lat === 'number' &&
+    typeof c.lon === 'number'
+  )
+}
+
+export function readTasks() {
+  const data = safeRead('tasks', [])
+  if (!Array.isArray(data)) {
+    localStorage.removeItem('tasks')
+    return []
+  }
+  return data.filter(isValidTask)
+}
+
+export function writeTasks(tasks, onWriteError) {
+  safeWrite('tasks', tasks, onWriteError)
+}
+
+export function readWeatherRules() {
+  const data = safeRead('weatherRules', [])
+  if (!Array.isArray(data)) return []
+  return data.filter(isValidRule)
+}
+
+export function writeWeatherRules(rules, onWriteError) {
+  safeWrite('weatherRules', rules, onWriteError)
+}
+
+export function readSettings() {
+  const data = safeRead('settings', {})
+  if (typeof data !== 'object' || Array.isArray(data)) return { ...SETTINGS_DEFAULTS }
+  return { ...SETTINGS_DEFAULTS, ...data }
+}
+
+export function writeSettings(settings, onWriteError) {
+  safeWrite('settings', settings, onWriteError)
+}
+
+export function readWeatherCache() {
+  const data = safeRead('weatherCache', null)
+  if (!isValidCache(data)) return null
+  return data
+}
+
+export function writeWeatherCache(cache, onWriteError) {
+  safeWrite('weatherCache', cache, onWriteError)
+}
