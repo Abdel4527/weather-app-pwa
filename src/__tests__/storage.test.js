@@ -139,7 +139,7 @@ describe('writeWeatherRules', () => {
     const onError = vi.fn()
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded') })
     writeWeatherRules([VALID_RULE], onError)
-    expect(onError).toHaveBeenCalledOnce()
+    expect(onError).toHaveBeenCalledWith(expect.any(Error))
   })
 })
 
@@ -153,7 +153,7 @@ describe('writeSettings', () => {
     const onError = vi.fn()
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded') })
     writeSettings(VALID_SETTINGS, onError)
-    expect(onError).toHaveBeenCalledOnce()
+    expect(onError).toHaveBeenCalledWith(expect.any(Error))
   })
 })
 
@@ -167,6 +167,6 @@ describe('writeWeatherCache', () => {
     const onError = vi.fn()
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded') })
     writeWeatherCache(VALID_CACHE, onError)
-    expect(onError).toHaveBeenCalledOnce()
+    expect(onError).toHaveBeenCalledWith(expect.any(Error))
   })
 })

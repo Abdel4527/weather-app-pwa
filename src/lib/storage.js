@@ -45,7 +45,8 @@ function isValidRule(r) {
 
 function isValidCache(c) {
   return (
-    c && typeof c.temp === 'number' &&
+    c &&
+    typeof c.temp === 'number' &&
     typeof c.condition === 'string' &&
     typeof c.icon === 'string' &&
     typeof c.fetchedAt === 'string' &&
@@ -82,7 +83,10 @@ export function writeWeatherRules(rules, onWriteError) {
 
 export function readSettings() {
   const data = safeRead('settings', {})
-  if (typeof data !== 'object' || Array.isArray(data)) return { ...SETTINGS_DEFAULTS }
+  if (typeof data !== 'object' || Array.isArray(data)) {
+    localStorage.removeItem('settings')
+    return { ...SETTINGS_DEFAULTS }
+  }
   return { ...SETTINGS_DEFAULTS, ...data }
 }
 
