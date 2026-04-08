@@ -121,3 +121,45 @@ describe('readWeatherCache', () => {
     expect(readWeatherCache()).toBeNull()
   })
 })
+
+describe('writeWeatherRules', () => {
+  it('serializes and stores rules', () => {
+    writeWeatherRules([VALID_RULE])
+    expect(JSON.parse(localStorage.getItem('weatherRules'))).toEqual([VALID_RULE])
+  })
+
+  it('calls onWriteError when localStorage.setItem throws', () => {
+    const onError = vi.fn()
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded') })
+    writeWeatherRules([VALID_RULE], onError)
+    expect(onError).toHaveBeenCalledOnce()
+  })
+})
+
+describe('writeSettings', () => {
+  it('serializes and stores settings', () => {
+    writeSettings(VALID_SETTINGS)
+    expect(JSON.parse(localStorage.getItem('settings'))).toEqual(VALID_SETTINGS)
+  })
+
+  it('calls onWriteError when localStorage.setItem throws', () => {
+    const onError = vi.fn()
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded') })
+    writeSettings(VALID_SETTINGS, onError)
+    expect(onError).toHaveBeenCalledOnce()
+  })
+})
+
+describe('writeWeatherCache', () => {
+  it('serializes and stores weatherCache', () => {
+    writeWeatherCache(VALID_CACHE)
+    expect(JSON.parse(localStorage.getItem('weatherCache'))).toEqual(VALID_CACHE)
+  })
+
+  it('calls onWriteError when localStorage.setItem throws', () => {
+    const onError = vi.fn()
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded') })
+    writeWeatherCache(VALID_CACHE, onError)
+    expect(onError).toHaveBeenCalledOnce()
+  })
+})
