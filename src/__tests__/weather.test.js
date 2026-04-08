@@ -37,6 +37,18 @@ describe('fetchWeatherByCoords', () => {
     global.fetch = vi.fn().mockRejectedValue(new Error('Network error'))
     await expect(fetchWeatherByCoords(40.7, -74.0)).rejects.toThrow('Network error')
   })
+
+  it('returns condition "Unknown" for unrecognized weather code', async () => {
+    const mockResponse = {
+      current: { temperature_2m: 15, weathercode: 999, time: '2026-04-07T08:00' }
+    }
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockResponse,
+    })
+    const result = await fetchWeatherByCoords(0, 0)
+    expect(result.condition).toBe('Unknown')
+  })
 })
 
 describe('geocodeCity', () => {
@@ -61,6 +73,17 @@ describe('geocodeCity', () => {
     })
     await expect(geocodeCity('Zzzyxqq')).rejects.toThrow('City not found')
   })
+
+  it('URL-encodes city names with spaces', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ results: [{ latitude: 40.7, longitude: -74.0, name: 'New York' }] }),
+    })
+    await geocodeCity('New York')
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringContaining('New%20York')
+    )
+  })
 })
 
 describe('isStale', () => {
@@ -76,5 +99,9 @@ describe('isStale', () => {
 
   it('returns true for null fetchedAt', () => {
     expect(isStale(null)).toBe(true)
+  })
+
+  it('returns true for an invalid date string', () => {
+    expect(isStale('not-a-date')).toBe(true)
   })
 })
