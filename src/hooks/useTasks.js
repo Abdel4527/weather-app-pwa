@@ -5,44 +5,9 @@ import { fireNotification } from '../lib/notifications'
 
 export function useTasks() {
   const [tasks, setTasks] = useState(() => readTasks())
+  const tasksRef = useRef(tasks)
   const { addToast } = useToast()
   const timersRef = useRef({})
-
-  function persist(next) {
-    writeTasks(next, () => addToast('Failed to save tasks'))
-  }
-
-  const addTask = useCallback((text, dueDate = null) => {
-    const task = {
-      id: crypto.randomUUID(),
-      text,
-      completed: false,
-      dueDate,
-      createdAt: new Date().toISOString(),
-    }
-    setTasks(prev => {
-      const next = [...prev, task]
-      persist(next)
-      return next
-    })
-  }, [])
-
-  const updateTask = useCallback((id, patch) => {
-    setTasks(prev => {
-      const next = prev.map(t => t.id === id ? { ...t, ...patch } : t)
-      persist(next)
-      return next
-    })
-  }, [])
-
-  const deleteTask = useCallback((id) => {
-    clearTimeout(timersRef.current[id])
-    setTasks(prev => {
-      const next = prev.filter(t => t.id !== id)
-      persist(next)
-      return next
-    })
-  }, [])
 
   function scheduleReminder(task) {
     if (!task.dueDate || task.completed) return
@@ -53,6 +18,41 @@ export function useTasks() {
       fireNotification('Reminder', task.text)
     }, msUntilDue)
   }
+
+  const addTask = useCallback((text, dueDate = null) => {
+    const task = {
+      id: crypto.randomUUID(),
+      text,
+      completed: false,
+      dueDate,
+      createdAt: new Date().toISOString(),
+    }
+    const next = [...tasksRef.current, task]
+    tasksRef.current = next
+    setTasks(next)
+    writeTasks(next, () => addToast('Failed to save tasks'))
+    scheduleReminder(task)
+  }, [addToast])
+
+  const updateTask = useCallback((id, patch) => {
+    const next = tasksRef.current.map(t => t.id === id ? { ...t, ...patch } : t)
+    tasksRef.current = next
+    setTasks(next)
+    writeTasks(next, () => addToast('Failed to save tasks'))
+    const updated = next.find(t => t.id === id)
+    if (updated) {
+      clearTimeout(timersRef.current[id])
+      scheduleReminder(updated)
+    }
+  }, [addToast])
+
+  const deleteTask = useCallback((id) => {
+    clearTimeout(timersRef.current[id])
+    const next = tasksRef.current.filter(t => t.id !== id)
+    tasksRef.current = next
+    setTasks(next)
+    writeTasks(next, () => addToast('Failed to save tasks'))
+  }, [addToast])
 
   // On mount: handle missed reminders and schedule future ones
   useEffect(() => {
