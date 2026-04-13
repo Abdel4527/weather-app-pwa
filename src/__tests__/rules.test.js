@@ -44,6 +44,11 @@ describe('evaluateRules', () => {
     expect(evaluateRules(30, [rule({ lastTriggeredAt: expiredTrigger })], now)).toHaveLength(1)
   })
 
+  it('fires exactly at cooldown boundary (exactly 1 hour since last triggered)', () => {
+    const exactBoundary = new Date(now - 60 * 60 * 1000).toISOString()
+    expect(evaluateRules(30, [rule({ lastTriggeredAt: exactBoundary })], now)).toHaveLength(1)
+  })
+
   it('evaluates multiple rules independently', () => {
     const rules = [
       rule({ id: '1', direction: 'above', temp: 20, message: 'Warm' }),
