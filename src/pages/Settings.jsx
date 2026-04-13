@@ -7,6 +7,7 @@ export default function Settings() {
   const { settings, updateSettings } = useSettings()
   const { rules, addRule, deleteRule } = useWeatherRules()
   const [newRule, setNewRule] = useState({ direction: 'above', temp: '', message: '' })
+  const [ruleError, setRuleError] = useState('')
   const [permStatus, setPermStatus] = useState(
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
   )
@@ -20,7 +21,9 @@ export default function Settings() {
   function handleAddRule(e) {
     e.preventDefault()
     const temp = parseFloat(newRule.temp)
-    if (isNaN(temp) || !newRule.message.trim()) return
+    if (isNaN(temp)) { setRuleError('Enter a valid temperature'); return }
+    if (!newRule.message.trim()) { setRuleError('Enter a message'); return }
+    setRuleError('')
     addRule({ direction: newRule.direction, temp, message: newRule.message.trim() })
     setNewRule({ direction: 'above', temp: '', message: '' })
   }
@@ -38,7 +41,7 @@ export default function Settings() {
 
       {/* Notifications */}
       <div style={sectionStyle}>
-        <span style={labelStyle}>Notifications</span>
+        <p style={labelStyle}>Notifications</p>
         <p style={{ fontSize: '14px', color: '#718096', marginBottom: '8px' }}>
           Permission: <strong>{permStatus}</strong>
         </p>
@@ -61,7 +64,7 @@ export default function Settings() {
 
       {/* Location */}
       <div style={sectionStyle}>
-        <span style={labelStyle}>Location</span>
+        <p style={labelStyle}>Location</p>
         <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
           {['gps', 'manual'].map(mode => (
             <button
@@ -78,18 +81,22 @@ export default function Settings() {
           ))}
         </div>
         {settings.locationMode === 'manual' && (
-          <input
-            style={inputStyle}
-            placeholder="City name (e.g. Tokyo)"
-            value={settings.manualCity}
-            onChange={e => updateSettings({ manualCity: e.target.value })}
-          />
+          <>
+            <label htmlFor="manual-city" style={{ ...labelStyle, fontWeight: 'normal', fontSize: '13px' }}>City name</label>
+            <input
+              id="manual-city"
+              style={inputStyle}
+              placeholder="e.g. Tokyo"
+              value={settings.manualCity}
+              onChange={e => updateSettings({ manualCity: e.target.value })}
+            />
+          </>
         )}
       </div>
 
       {/* Weather Rules */}
       <div style={sectionStyle}>
-        <span style={labelStyle}>Weather Rules</span>
+        <p style={labelStyle}>Weather Rules</p>
         {rules.length === 0 && (
           <p style={{ fontSize: '14px', color: '#a0aec0', marginBottom: '12px' }}>No rules yet.</p>
         )}
@@ -101,7 +108,11 @@ export default function Settings() {
             <span style={{ fontSize: '14px' }}>
               Temp {r.direction} {r.temp}°C → "{r.message}"
             </span>
-            <button onClick={() => deleteRule(r.id)} style={{ color: '#e53e3e', fontSize: '18px' }}>×</button>
+            <button
+              onClick={() => deleteRule(r.id)}
+              style={{ color: '#e53e3e', fontSize: '18px' }}
+              aria-label={`Delete rule: ${r.message}`}
+            >×</button>
           </div>
         ))}
         <form onSubmit={handleAddRule} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -128,6 +139,7 @@ export default function Settings() {
             onChange={e => setNewRule(p => ({ ...p, message: e.target.value }))}
             style={inputStyle}
           />
+          {ruleError && <p style={{ color: '#e53e3e', fontSize: '13px' }}>{ruleError}</p>}
           <button type="submit" style={btnPrimary}>Add Rule</button>
         </form>
       </div>
