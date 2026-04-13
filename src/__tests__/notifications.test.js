@@ -14,8 +14,11 @@ describe('isSupported', () => {
   it('returns false when Notification is undefined', () => {
     const orig = global.Notification
     delete global.Notification
-    expect(isSupported()).toBe(false)
-    global.Notification = orig
+    try {
+      expect(isSupported()).toBe(false)
+    } finally {
+      global.Notification = orig
+    }
   })
 })
 
@@ -40,6 +43,16 @@ describe('requestPermission', () => {
     global.Notification = { permission: 'denied', requestPermission: requestSpy }
     expect(await requestPermission()).toBe('denied')
     expect(requestSpy).not.toHaveBeenCalled()
+  })
+
+  it('returns "denied" when Notification is not supported', async () => {
+    const orig = global.Notification
+    delete global.Notification
+    try {
+      expect(await requestPermission()).toBe('denied')
+    } finally {
+      global.Notification = orig
+    }
   })
 })
 
