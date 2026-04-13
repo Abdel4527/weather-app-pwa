@@ -1,14 +1,25 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import './App.css'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { ToastProvider } from './context/ToastContext'
+import Toast from './components/Toast'
+import BottomNav from './components/BottomNav'
+import Dashboard from './pages/Dashboard'
+import Tasks from './pages/Tasks'
+import Settings from './pages/Settings'
 
-function App() {
+export default function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<div>Home</div>} />
-      </Routes>
-    </Router>
+    <ToastProvider>
+      <BrowserRouter>
+        <div style={{ paddingBottom: '60px', minHeight: '100vh', background: '#f7fafc' }}>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/tasks" element={<Tasks />} />
+            <Route path="/settings" element={<Settings />} />
+          </Routes>
+          <BottomNav />
+          <Toast />
+        </div>
+      </BrowserRouter>
+    </ToastProvider>
   )
 }
-
-export default App
