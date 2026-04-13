@@ -153,39 +153,51 @@ describe('useTasks – reminder scheduling', () => {
       { id: '1', text: 'Future task', completed: false, dueDate: futureDate, createdAt: new Date().toISOString() },
     ]))
 
-    renderHook(() => useTasks(), { wrapper })
+    const { result } = renderHook(() => useTasksWithToasts(), { wrapper })
 
-    // Timer should not have fired yet
     expect(fireSpy).not.toHaveBeenCalled()
 
-    // Advance time past the due date
-    act(() => {
-      vi.advanceTimersByTime(11_000)
-    })
+    act(() => { vi.advanceTimersByTime(11_000) })
 
+    // Both native notification and in-app toast must fire
     expect(fireSpy).toHaveBeenCalledWith('Reminder', 'Future task')
+    expect(result.current.toasts.some(t => t.message === 'Reminder: Future task')).toBe(true)
   })
 
-  it('addTask with a future dueDate schedules a reminder timer', () => {
+  it('addTask with a future dueDate shows in-app toast when timer fires', () => {
     vi.useFakeTimers()
-    const fireSpy = vi.spyOn(notifications, 'fireNotification').mockImplementation(() => {})
+    vi.spyOn(notifications, 'fireNotification').mockImplementation(() => {})
     global.Notification = Object.assign(vi.fn(), { permission: 'granted' })
 
-    const { result } = renderHook(() => useTasks(), { wrapper })
+    const { result } = renderHook(() => useTasksWithToasts(), { wrapper })
 
     const futureDate = new Date(Date.now() + 5_000).toISOString()
 
-    act(() => {
-      result.current.addTask('Scheduled task', futureDate)
-    })
+    act(() => { result.current.addTask('Scheduled task', futureDate) })
 
-    expect(fireSpy).not.toHaveBeenCalled()
+    // Before due: no toast yet
+    expect(result.current.toasts.some(t => t.message === 'Reminder: Scheduled task')).toBe(false)
 
-    act(() => {
-      vi.advanceTimersByTime(6_000)
-    })
+    act(() => { vi.advanceTimersByTime(6_000) })
 
-    expect(fireSpy).toHaveBeenCalledWith('Reminder', 'Scheduled task')
+    // After due: in-app toast appears
+    expect(result.current.toasts.some(t => t.message === 'Reminder: Scheduled task')).toBe(true)
+  })
+
+  it('shows in-app reminder toast even when notification permission is not granted', () => {
+    vi.useFakeTimers()
+    // Notification not granted — fireNotification will silently no-op
+    global.Notification = Object.assign(vi.fn(), { permission: 'default' })
+
+    const { result } = renderHook(() => useTasksWithToasts(), { wrapper })
+
+    const futureDate = new Date(Date.now() + 3_000).toISOString()
+    act(() => { result.current.addTask('No-permission task', futureDate) })
+
+    act(() => { vi.advanceTimersByTime(4_000) })
+
+    // Toast must still appear regardless of notification permission
+    expect(result.current.toasts.some(t => t.message === 'Reminder: No-permission task')).toBe(true)
   })
 })
 

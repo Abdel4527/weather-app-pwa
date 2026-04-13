@@ -20,6 +20,7 @@ export function useTasks() {
     if (msUntilDue <= 0) return
     timersRef.current[task.id] = setTimeout(() => {
       fireNotification('Reminder', task.text)
+      addToast(`Reminder: ${task.text}`, 'info')
     }, msUntilDue)
   }
 
