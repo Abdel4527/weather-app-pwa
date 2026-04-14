@@ -6,13 +6,16 @@ function isCooledDown(lastTriggeredAt, now) {
 }
 
 function matches(rule, temp) {
-  if (rule.direction === 'above') return temp > rule.temp
-  if (rule.direction === 'below') return temp < rule.temp
+  if (rule.direction === 'above')   return temp >= rule.temp
+  if (rule.direction === 'below')   return temp < rule.temp
+  if (rule.direction === 'between') return temp >= rule.tempMin && temp < rule.tempMax
   return false
 }
 
-// Returns array of rules that should fire notifications right now.
-// `now` is a timestamp (ms) — injectable for testing.
+// Returns a single-element array containing the first rule that matches and
+// has cooled down, or an empty array if none qualify.
+// `now` is injectable for testing.
 export function evaluateRules(temp, rules, now = Date.now()) {
-  return rules.filter(r => matches(r, temp) && isCooledDown(r.lastTriggeredAt, now))
+  const match = rules.find(r => matches(r, temp) && isCooledDown(r.lastTriggeredAt, now))
+  return match ? [match] : []
 }
