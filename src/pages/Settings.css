@@ -1,0 +1,402 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+/* ─── Page ─────────────────────────────────────────── */
+
+.settings-page {
+  min-height: 100vh;
+  background: oklch(0.965 0.004 240);
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-bottom: 80px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.settings-header {
+  padding: 24px 20px 16px;
+}
+
+.settings-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: oklch(0.17 0.02 240);
+}
+
+/* ─── Section ───────────────────────────────────────── */
+
+.settings-section {
+  margin-bottom: 32px;
+}
+
+.settings-section-label {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: oklch(0.52 0.022 240);
+  padding: 0 20px;
+  margin-bottom: 6px;
+}
+
+/* ─── Card ──────────────────────────────────────────── */
+
+.settings-card {
+  background: #fff;
+  border-radius: 13px;
+  margin: 0 16px;
+  box-shadow:
+    0 1px 3px oklch(0 0 0 / 0.06),
+    0 1px 1px oklch(0 0 0 / 0.03);
+  overflow: hidden;
+}
+
+/* ─── Row ───────────────────────────────────────────── */
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  min-height: 52px;
+  gap: 12px;
+  position: relative;
+}
+
+.settings-row + .settings-row::before,
+.settings-row + .form-section::before,
+.rule-item + .rule-item::before,
+.rule-item + .form-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 1px;
+  background: oklch(0.92 0.004 240);
+}
+
+.row-label {
+  font-size: 15px;
+  font-weight: 400;
+  color: oklch(0.18 0.02 240);
+}
+
+.row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* ─── Permission badge ──────────────────────────────── */
+
+.perm-badge {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: oklch(0.93 0.005 240);
+  color: oklch(0.5 0.02 240);
+  letter-spacing: 0.01em;
+}
+
+.perm-badge.granted {
+  background: oklch(0.92 0.07 145);
+  color: oklch(0.36 0.14 145);
+}
+
+.perm-badge.denied {
+  background: oklch(0.95 0.04 15);
+  color: oklch(0.48 0.18 15);
+}
+
+/* ─── Enable button ─────────────────────────────────── */
+
+.btn-enable {
+  background: oklch(0.52 0.18 240);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 18px;
+  border-radius: 9px;
+  letter-spacing: -0.1px;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-enable:active {
+  background: oklch(0.45 0.18 240);
+  transform: scale(0.97);
+}
+
+/* ─── Toggle switch ─────────────────────────────────── */
+
+.toggle {
+  position: relative;
+  width: 50px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: oklch(0.88 0.005 240);
+  transition: background 0.2s ease;
+  cursor: pointer;
+}
+
+.toggle input:checked + .toggle-track {
+  background: oklch(0.52 0.18 240);
+}
+
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  top: 3px;
+  left: 3px;
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.22);
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.toggle input:checked + .toggle-track::after {
+  transform: translateX(22px);
+}
+
+.toggle input:focus-visible + .toggle-track {
+  outline: 2px solid oklch(0.52 0.18 240);
+  outline-offset: 2px;
+}
+
+/* ─── Segmented control ─────────────────────────────── */
+
+.segmented {
+  display: flex;
+  background: oklch(0.93 0.005 240);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.segmented-btn {
+  flex: 1;
+  padding: 7px 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: 7px;
+  color: oklch(0.45 0.02 240);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.segmented-btn.active {
+  background: #fff;
+  color: oklch(0.17 0.02 240);
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.1), 0 1px 1px oklch(0 0 0 / 0.06);
+}
+
+/* ─── City input row ─────────────────────────────────── */
+
+.city-input-row {
+  position: relative;
+  border-top: 1px solid oklch(0.92 0.004 240);
+}
+
+.city-input-row label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: oklch(0.52 0.022 240);
+  padding: 12px 16px 0;
+}
+
+.city-input {
+  display: block;
+  width: 100%;
+  padding: 8px 16px 14px;
+  border: none;
+  font-size: 15px;
+  color: oklch(0.18 0.02 240);
+  background: transparent;
+  outline: none;
+}
+
+.city-input::placeholder {
+  color: oklch(0.7 0.01 240);
+}
+
+/* ─── Weather rules list ─────────────────────────────── */
+
+.rule-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 12px;
+  position: relative;
+}
+
+.rule-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: oklch(0.52 0.18 240);
+  flex-shrink: 0;
+  margin-top: 1px;
+  align-self: flex-start;
+}
+
+.rule-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rule-message {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: oklch(0.22 0.02 240);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rule-condition {
+  font-size: 12px;
+  color: oklch(0.54 0.02 240);
+  margin-top: 2px;
+}
+
+.rule-delete {
+  color: oklch(0.6 0.18 15);
+  font-size: 20px;
+  line-height: 1;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  flex-shrink: 0;
+  transition: background 0.12s ease;
+}
+
+.rule-delete:active {
+  background: oklch(0.95 0.03 15);
+}
+
+.rules-empty {
+  padding: 20px 16px;
+  font-size: 14px;
+  color: oklch(0.65 0.01 240);
+  text-align: center;
+}
+
+/* ─── Add rule form ──────────────────────────────────── */
+
+.form-section {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  position: relative;
+  border-top: 1px solid oklch(0.92 0.004 240);
+}
+
+.form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.field {
+  font-size: 14px;
+  font-weight: 400;
+  color: oklch(0.18 0.02 240);
+  background: oklch(0.962 0.004 240);
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field:focus {
+  border-color: oklch(0.52 0.18 240 / 0.7);
+  background: #fff;
+}
+
+.field::placeholder {
+  color: oklch(0.68 0.01 240);
+}
+
+.field-select {
+  flex: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23718096' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+.field-temp {
+  width: 76px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.field-message {
+  width: 100%;
+}
+
+.form-error {
+  font-size: 13px;
+  color: oklch(0.52 0.2 15);
+  padding: 0 2px;
+}
+
+.btn-add {
+  background: oklch(0.52 0.18 240);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 11px 16px;
+  border-radius: 9px;
+  text-align: center;
+  letter-spacing: -0.1px;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-add:active {
+  background: oklch(0.45 0.18 240);
+  transform: scale(0.98);
+}
+
+/* ─── Between rule inputs ────────────────────────────── */
+
+.between-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: oklch(0.45 0.02 240);
+  margin: 0 2px;
+  white-space: nowrap;
+  align-self: center;
+}
+
+.between-and {
+  font-size: 13px;
+  color: oklch(0.54 0.02 240);
+  margin: 0 2px;
+  white-space: nowrap;
+  align-self: center;
+}

@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { useSettings } from '../hooks/useSettings'
 import { useWeatherRules } from '../hooks/useWeatherRules'
 import { requestPermission } from '../lib/notifications'
+import { fahrenheitToCelsius, formatRuleCondition } from '../lib/temperature'
+import './Settings.css'
 
 export default function Settings() {
   const { settings, updateSettings } = useSettings()
   const { rules, addRule, deleteRule } = useWeatherRules()
-  const [newRule, setNewRule] = useState({ direction: 'above', temp: '', message: '' })
+  const [newRule, setNewRule] = useState({ direction: 'above', temp: '', tempMin: '', tempMax: '', message: '' })
   const [ruleError, setRuleError] = useState('')
   const [permStatus, setPermStatus] = useState(
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
@@ -20,129 +22,220 @@ export default function Settings() {
 
   function handleAddRule(e) {
     e.preventDefault()
-    const temp = parseFloat(newRule.temp)
-    if (isNaN(temp)) { setRuleError('Enter a valid temperature'); return }
     if (!newRule.message.trim()) { setRuleError('Enter a message'); return }
-    setRuleError('')
-    addRule({ direction: newRule.direction, temp, message: newRule.message.trim() })
-    setNewRule({ direction: 'above', temp: '', message: '' })
+
+    if (newRule.direction === 'between') {
+      const min = parseFloat(newRule.tempMin)
+      const max = parseFloat(newRule.tempMax)
+      if (isNaN(min)) { setRuleError('Enter a Min temperature'); return }
+      if (isNaN(max)) { setRuleError('Enter a Max temperature'); return }
+      if (min >= max) { setRuleError('Min must be less than Max'); return }
+      setRuleError('')
+      const minC = settings.unit === 'fahrenheit' ? fahrenheitToCelsius(min) : min
+      const maxC = settings.unit === 'fahrenheit' ? fahrenheitToCelsius(max) : max
+      addRule({ direction: 'between', tempMin: minC, tempMax: maxC, message: newRule.message.trim() })
+    } else {
+      const temp = parseFloat(newRule.temp)
+      if (isNaN(temp)) { setRuleError('Enter a valid temperature'); return }
+      setRuleError('')
+      const tempC = settings.unit === 'fahrenheit' ? fahrenheitToCelsius(temp) : temp
+      addRule({ direction: newRule.direction, temp: tempC, message: newRule.message.trim() })
+    }
+    setNewRule({ direction: 'above', temp: '', tempMin: '', tempMax: '', message: '' })
   }
 
-  const sectionStyle = { padding: '16px', borderBottom: '1px solid #e2e8f0' }
-  const labelStyle = { display: 'block', fontWeight: '600', marginBottom: '8px', color: '#4a5568' }
-  const inputStyle = { width: '100%', padding: '8px 12px', border: '1px solid #cbd5e0', borderRadius: '6px', fontSize: '14px' }
-  const btnPrimary = { background: '#3182ce', color: '#fff', padding: '8px 16px', borderRadius: '6px', fontSize: '14px' }
+  const permLabel =
+    permStatus === 'granted' ? 'Allowed' :
+    permStatus === 'denied'  ? 'Blocked' :
+    permStatus === 'unsupported' ? 'Unsupported' : 'Not set'
+
+  const permClass =
+    permStatus === 'granted' ? 'perm-badge granted' :
+    permStatus === 'denied'  ? 'perm-badge denied' : 'perm-badge'
 
   return (
-    <div>
-      <div style={{ padding: '16px', background: '#fff', borderBottom: '1px solid #e2e8f0' }}>
-        <h1 style={{ fontSize: '20px', fontWeight: '700' }}>Settings</h1>
+    <div className="settings-page">
+      <div className="settings-header">
+        <h1 className="settings-title">Settings</h1>
       </div>
 
       {/* Notifications */}
-      <div style={sectionStyle}>
-        <p style={labelStyle}>Notifications</p>
-        <p style={{ fontSize: '14px', color: '#718096', marginBottom: '8px' }}>
-          Permission: <strong>{permStatus}</strong>
-        </p>
-        {permStatus !== 'granted' && permStatus !== 'unsupported' && (
-          <button style={btnPrimary} onClick={handleRequestPermission}>
-            Enable Notifications
-          </button>
-        )}
-        {permStatus === 'granted' && (
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
-            <input
-              type="checkbox"
-              checked={settings.notificationsEnabled}
-              onChange={e => updateSettings({ notificationsEnabled: e.target.checked })}
-            />
-            Send weather alerts
-          </label>
-        )}
-      </div>
+      <section className="settings-section" aria-labelledby="notif-heading">
+        <p id="notif-heading" className="settings-section-label">Notifications</p>
+        <div className="settings-card">
+          <div className="settings-row">
+            <span className="row-label">Allow Notifications</span>
+            <div className="row-right">
+              <span className={permClass}>{permLabel}</span>
+              {permStatus !== 'granted' && permStatus !== 'unsupported' && (
+                <button className="btn-enable" onClick={handleRequestPermission}>
+                  Enable
+                </button>
+              )}
+            </div>
+          </div>
+
+          {permStatus === 'granted' && (
+            <div className="settings-row">
+              <label className="row-label" htmlFor="notif-toggle">Weather alerts</label>
+              <label className="toggle">
+                <input
+                  id="notif-toggle"
+                  type="checkbox"
+                  checked={settings.notificationsEnabled}
+                  onChange={e => updateSettings({ notificationsEnabled: e.target.checked })}
+                />
+                <span className="toggle-track" />
+              </label>
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* Location */}
-      <div style={sectionStyle}>
-        <p style={labelStyle}>Location</p>
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-          {['gps', 'manual'].map(mode => (
-            <button
-              key={mode}
-              onClick={() => updateSettings({ locationMode: mode })}
-              style={{
-                padding: '6px 16px', borderRadius: '6px', fontSize: '14px',
-                background: settings.locationMode === mode ? '#3182ce' : '#edf2f7',
-                color: settings.locationMode === mode ? '#fff' : '#4a5568',
-              }}
-            >
-              {mode === 'gps' ? '📍 GPS' : '🏙 Manual'}
-            </button>
-          ))}
+      <section className="settings-section" aria-labelledby="location-heading">
+        <p id="location-heading" className="settings-section-label">Location</p>
+        <div className="settings-card">
+          <div className="settings-row">
+            <span className="row-label">Source</span>
+            <div className="segmented" role="group" aria-label="Location source">
+              {['gps', 'manual'].map(mode => (
+                <button
+                  key={mode}
+                  className={`segmented-btn${settings.locationMode === mode ? ' active' : ''}`}
+                  onClick={() => updateSettings({ locationMode: mode })}
+                  aria-pressed={settings.locationMode === mode}
+                >
+                  {mode === 'gps' ? 'GPS' : 'Manual'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {settings.locationMode === 'manual' && (
+            <div className="city-input-row">
+              <label htmlFor="manual-city">City</label>
+              <input
+                id="manual-city"
+                className="city-input"
+                placeholder="e.g. Tokyo"
+                value={settings.manualCity}
+                onChange={e => updateSettings({ manualCity: e.target.value })}
+              />
+            </div>
+          )}
         </div>
-        {settings.locationMode === 'manual' && (
-          <>
-            <label htmlFor="manual-city" style={{ ...labelStyle, fontWeight: 'normal', fontSize: '13px' }}>City name</label>
-            <input
-              id="manual-city"
-              style={inputStyle}
-              placeholder="e.g. Tokyo"
-              value={settings.manualCity}
-              onChange={e => updateSettings({ manualCity: e.target.value })}
-            />
-          </>
-        )}
-      </div>
+      </section>
+
+      {/* Units */}
+      <section className="settings-section" aria-labelledby="units-heading">
+        <p id="units-heading" className="settings-section-label">Units</p>
+        <div className="settings-card">
+          <div className="settings-row">
+            <span className="row-label">Temperature</span>
+            <div className="segmented" role="group" aria-label="Temperature unit">
+              {['celsius', 'fahrenheit'].map(u => (
+                <button
+                  key={u}
+                  className={`segmented-btn${settings.unit === u ? ' active' : ''}`}
+                  onClick={() => updateSettings({ unit: u })}
+                  aria-pressed={settings.unit === u}
+                >
+                  {u === 'celsius' ? '°C' : '°F'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Weather Rules */}
-      <div style={sectionStyle}>
-        <p style={labelStyle}>Weather Rules</p>
-        {rules.length === 0 && (
-          <p style={{ fontSize: '14px', color: '#a0aec0', marginBottom: '12px' }}>No rules yet.</p>
-        )}
-        {rules.map(r => (
-          <div key={r.id} style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            padding: '10px', background: '#edf2f7', borderRadius: '6px', marginBottom: '8px',
-          }}>
-            <span style={{ fontSize: '14px' }}>
-              Temp {r.direction} {r.temp}°C → "{r.message}"
-            </span>
-            <button
-              onClick={() => deleteRule(r.id)}
-              style={{ color: '#e53e3e', fontSize: '18px' }}
-              aria-label={`Delete rule: ${r.message}`}
-            >×</button>
-          </div>
-        ))}
-        <form onSubmit={handleAddRule} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <select
-              value={newRule.direction}
-              onChange={e => setNewRule(p => ({ ...p, direction: e.target.value }))}
-              style={{ padding: '8px 12px', border: '1px solid #cbd5e0', borderRadius: '6px', fontSize: '14px' }}
-            >
-              <option value="above">Above</option>
-              <option value="below">Below</option>
-            </select>
+      <section className="settings-section" aria-labelledby="rules-heading">
+        <p id="rules-heading" className="settings-section-label">Weather Rules</p>
+        <div className="settings-card">
+          {rules.length === 0 && (
+            <p className="rules-empty">No rules yet — add one below.</p>
+          )}
+
+          {rules.map(r => (
+            <div key={r.id} className="rule-item">
+              <span className="rule-dot" aria-hidden="true" />
+              <div className="rule-body">
+                <div className="rule-message">{r.message}</div>
+                <div className="rule-condition">
+                  {formatRuleCondition(r, settings.unit)}
+                </div>
+              </div>
+              <button
+                className="rule-delete"
+                onClick={() => deleteRule(r.id)}
+                aria-label={`Delete rule: ${r.message}`}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+
+          <form className="form-section" onSubmit={handleAddRule}>
+            <div className="form-row">
+              <select
+                className="field field-select"
+                value={newRule.direction}
+                onChange={e => setNewRule(p => ({ ...p, direction: e.target.value }))}
+                aria-label="Temperature direction"
+              >
+                <option value="above">Above</option>
+                <option value="below">Below</option>
+                <option value="between">Between</option>
+              </select>
+
+              {newRule.direction === 'between' ? (
+                <>
+                  <label className="between-label" htmlFor="rule-temp-min">Min</label>
+                  <input
+                    id="rule-temp-min"
+                    className="field field-temp"
+                    type="number"
+                    placeholder={settings.unit === 'fahrenheit' ? '°F' : '°C'}
+                    value={newRule.tempMin}
+                    onChange={e => setNewRule(p => ({ ...p, tempMin: e.target.value }))}
+                    aria-label="Minimum temperature"
+                  />
+                  <span className="between-and">and</span>
+                  <label className="between-label" htmlFor="rule-temp-max">Max</label>
+                  <input
+                    id="rule-temp-max"
+                    className="field field-temp"
+                    type="number"
+                    placeholder={settings.unit === 'fahrenheit' ? '°F' : '°C'}
+                    value={newRule.tempMax}
+                    onChange={e => setNewRule(p => ({ ...p, tempMax: e.target.value }))}
+                    aria-label="Maximum temperature"
+                  />
+                </>
+              ) : (
+                <input
+                  className="field field-temp"
+                  type="number"
+                  placeholder={settings.unit === 'fahrenheit' ? '°F' : '°C'}
+                  value={newRule.temp}
+                  onChange={e => setNewRule(p => ({ ...p, temp: e.target.value }))}
+                  aria-label="Temperature threshold"
+                />
+              )}
+            </div>
             <input
-              type="number"
-              placeholder="°C"
-              value={newRule.temp}
-              onChange={e => setNewRule(p => ({ ...p, temp: e.target.value }))}
-              style={{ padding: '8px 12px', border: '1px solid #cbd5e0', borderRadius: '6px', fontSize: '14px', width: '80px' }}
+              className="field field-message"
+              placeholder="Message — e.g. Wear a coat"
+              value={newRule.message}
+              onChange={e => setNewRule(p => ({ ...p, message: e.target.value }))}
+              aria-label="Notification message"
             />
-          </div>
-          <input
-            placeholder="Message (e.g. Wear a coat)"
-            value={newRule.message}
-            onChange={e => setNewRule(p => ({ ...p, message: e.target.value }))}
-            style={inputStyle}
-          />
-          {ruleError && <p style={{ color: '#e53e3e', fontSize: '13px' }}>{ruleError}</p>}
-          <button type="submit" style={btnPrimary}>Add Rule</button>
-        </form>
-      </div>
+            {ruleError && <p className="form-error" role="alert">{ruleError}</p>}
+            <button type="submit" className="btn-add">Add Rule</button>
+          </form>
+        </div>
+      </section>
     </div>
   )
 }
