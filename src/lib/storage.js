@@ -2,6 +2,7 @@ const SETTINGS_DEFAULTS = {
   notificationsEnabled: false,
   locationMode: 'gps',
   manualCity: '',
+  unit: 'celsius',
 }
 
 function safeRead(key, fallback) {
@@ -34,13 +35,17 @@ function isValidTask(t) {
 }
 
 function isValidRule(r) {
-  return (
-    r && typeof r.id === 'string' &&
-    (r.direction === 'above' || r.direction === 'below') &&
-    typeof r.temp === 'number' &&
-    typeof r.message === 'string' &&
-    (r.lastTriggeredAt === null || typeof r.lastTriggeredAt === 'string')
-  )
+  if (!r || typeof r.id !== 'string' || typeof r.message !== 'string') return false
+  if (r.lastTriggeredAt !== null && typeof r.lastTriggeredAt !== 'string') return false
+  if (r.direction === 'above' || r.direction === 'below') {
+    return typeof r.temp === 'number'
+  }
+  if (r.direction === 'between') {
+    return typeof r.tempMin === 'number' &&
+           typeof r.tempMax === 'number' &&
+           r.tempMin < r.tempMax
+  }
+  return false
 }
 
 function isValidCache(c) {

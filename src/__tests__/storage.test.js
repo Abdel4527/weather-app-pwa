@@ -8,7 +8,8 @@ import {
 
 const VALID_TASK = { id: '1', text: 'Buy milk', completed: false, dueDate: null, createdAt: '2026-01-01T00:00:00Z' }
 const VALID_RULE = { id: '1', direction: 'above', temp: 30, message: 'Hot!', lastTriggeredAt: null }
-const VALID_SETTINGS = { notificationsEnabled: true, locationMode: 'gps', manualCity: '' }
+const VALID_BETWEEN_RULE = { id: '2', direction: 'between', tempMin: 10, tempMax: 20, message: 'Cool!', lastTriggeredAt: null }
+const VALID_SETTINGS = { notificationsEnabled: true, locationMode: 'gps', manualCity: '', unit: 'fahrenheit' }
 const VALID_CACHE = { temp: 22, condition: 'Clear sky', icon: '01d', fetchedAt: '2026-01-01T00:00:00Z', lat: 40.7, lon: -74.0 }
 
 beforeEach(() => {
@@ -85,11 +86,33 @@ describe('readWeatherRules', () => {
     expect(readWeatherRules()).toEqual([])
     expect(localStorage.getItem('weatherRules')).toBeNull()
   })
+
+  it('accepts a valid between rule', () => {
+    localStorage.setItem('weatherRules', JSON.stringify([VALID_BETWEEN_RULE]))
+    expect(readWeatherRules()).toEqual([VALID_BETWEEN_RULE])
+  })
+
+  it('drops a between rule where tempMin is greater than tempMax', () => {
+    const invalid = { ...VALID_BETWEEN_RULE, tempMin: 20, tempMax: 10 }
+    localStorage.setItem('weatherRules', JSON.stringify([invalid]))
+    expect(readWeatherRules()).toEqual([])
+  })
+
+  it('drops a between rule where tempMin equals tempMax', () => {
+    const invalid = { ...VALID_BETWEEN_RULE, tempMin: 15, tempMax: 15 }
+    localStorage.setItem('weatherRules', JSON.stringify([invalid]))
+    expect(readWeatherRules()).toEqual([])
+  })
+
+  it('keeps valid above/below rules alongside valid between rules', () => {
+    localStorage.setItem('weatherRules', JSON.stringify([VALID_RULE, VALID_BETWEEN_RULE]))
+    expect(readWeatherRules()).toEqual([VALID_RULE, VALID_BETWEEN_RULE])
+  })
 })
 
 describe('readSettings', () => {
   it('returns defaults when empty', () => {
-    expect(readSettings()).toEqual({ notificationsEnabled: false, locationMode: 'gps', manualCity: '' })
+    expect(readSettings()).toEqual({ notificationsEnabled: false, locationMode: 'gps', manualCity: '', unit: 'celsius' })
   })
 
   it('returns stored settings when valid', () => {
@@ -99,12 +122,12 @@ describe('readSettings', () => {
 
   it('returns defaults on corrupt JSON', () => {
     localStorage.setItem('settings', '{{bad')
-    expect(readSettings()).toEqual({ notificationsEnabled: false, locationMode: 'gps', manualCity: '' })
+    expect(readSettings()).toEqual({ notificationsEnabled: false, locationMode: 'gps', manualCity: '', unit: 'celsius' })
   })
 
   it('merges partial settings with defaults', () => {
     localStorage.setItem('settings', JSON.stringify({ notificationsEnabled: true }))
-    expect(readSettings()).toEqual({ notificationsEnabled: true, locationMode: 'gps', manualCity: '' })
+    expect(readSettings()).toEqual({ notificationsEnabled: true, locationMode: 'gps', manualCity: '', unit: 'celsius' })
   })
 })
 
